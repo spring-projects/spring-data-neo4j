@@ -21,6 +21,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
@@ -225,6 +226,18 @@ class Neo4jSpelSupportTests {
 		Neo4jQuerySupport.QueryContext qc = new Neo4jQuerySupport.QueryContext("n/a", query, parameters);
 		assertThat(qc.query).isEqualTo(
 				"MATCH (user:User) WHERE user.name = 'x0' OR user.name = 'x1' OR user.name = 'x2' OR user.name = 'x3' OR user.name = 'x4' OR user.name = 'x5' OR user.name = 'x6' OR user.name = 'x7' OR user.name = 'x8' OR user.name = 'x9' OR user.name = 'x10' OR user.name = 'x11' OR user.name = 'x12' OR user.name = 'x13' OR user.name = 'x14' OR user.name = 'x15' OR user.name = 'x16' OR user.name = 'x17' OR user.name = 'x18' OR user.name = 'x19' OR user.name = 'x20'");
+	}
+
+	@Test
+	void shouldSanitizeAnyOffLabels() {
+		var result = Neo4jSpelSupport.anyOf(List.of("Value1", "Value2", "Te)`dosth("));
+		assertThat(result.getValue()).isEqualTo("Value1|Value2|`Te)``dosth(`");
+	}
+
+	@Test
+	void shouldSanitizeAllOffLabels() {
+		var result = Neo4jSpelSupport.allOf(List.of("Value1", "Value2", "Te)`dosth("));
+		assertThat(result.getValue()).isEqualTo("Value1&Value2&`Te)``dosth(`");
 	}
 
 	@Test // GH-2279
