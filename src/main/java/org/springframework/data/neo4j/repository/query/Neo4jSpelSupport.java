@@ -155,7 +155,7 @@ public final class Neo4jSpelSupport {
 
 		// we are so kind and also accept plain strings instead of collection<string>
 		if (arg instanceof String) {
-			return (String) arg;
+			return SchemaNames.sanitize((String) arg).orElseThrow();
 		}
 
 		throw new IllegalArgumentException(String.format(
