@@ -225,8 +225,7 @@ class CypherGeneratorTests {
 		if (descending) {
 			sort = sort.descending();
 		}
-		var allowedFunctions = new HashSet<String>();
-		allowedFunctions.addAll(Neo4jSort.DEFAULT_ALLOWED_FUNCTIONS);
+		var allowedFunctions = new HashSet<>(Neo4jSort.DEFAULT_ALLOWED_FUNCTIONS);
 		allowedFunctions.add("apoc.text.clean");
 		String orderByFragment = CypherGenerator.INSTANCE.createOrderByFragment(sort, allowedFunctions);
 		assertThat(orderByFragment).isEqualTo(expected);

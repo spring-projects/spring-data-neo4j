@@ -53,6 +53,7 @@ import org.neo4j.cypherdsl.core.StatementBuilder.OngoingUpdate;
 import org.neo4j.cypherdsl.core.SymbolicName;
 import org.neo4j.cypherdsl.core.renderer.Configuration;
 import org.neo4j.cypherdsl.core.renderer.Renderer;
+import org.neo4j.cypherdsl.parser.CyperDslParseException;
 import org.neo4j.cypherdsl.parser.CypherParser;
 
 import org.springframework.data.domain.Sort;
@@ -793,7 +794,7 @@ public enum CypherGenerator {
 			if (LOOKS_LIKE_A_FUNCTION.matcher(property).matches()
 					// The parser will parse an expression and return the first one,
 					// dropping everything after
-					&& CypherParser.parseExpression(property) instanceof FunctionInvocation functionInvocation
+					&& safeParse(property) instanceof FunctionInvocation functionInvocation
 			// Even if the CypherParser or the underlying Neo4j parser decides this is a
 			// function, it might still not be intended to allow everything
 					&& allowedFunctions.contains(functionInvocation.getFunctionName().replaceAll("\\(\\)", ""))) {
@@ -835,6 +836,15 @@ public enum CypherGenerator {
 
 		String renderedStatement = Renderer.getRenderer(Configuration.defaultConfig()).render(statement);
 		return renderedStatement.substring(renderedStatement.indexOf("ORDER BY")).trim();
+	}
+
+	private static @Nullable Expression safeParse(String property) {
+		try {
+			return CypherParser.parseExpression(property);
+		}
+		catch (CyperDslParseException ex) {
+			return null;
+		}
 	}
 
 	/**
